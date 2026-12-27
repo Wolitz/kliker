@@ -1,0 +1,236 @@
+// Kliker: evidencija za vrtić.
+// Novac je u parama (ceo broj), bez enum i Json kolona, pa se SQLite lako menja za Postgres.
+
+generator client {
+  provider      = "prisma-client-js"
+  // "rhel-openssl-3.0.x" je sistem na kom rade Netlify funkcije.
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Kindergarten {
+  id              String    @id @default(cuid())
+  name            String
+  ownerName       String
+  ownerFirstName  String
+  address         String
+  city            String
+  pib             String
+  bankAccount     String
+  email           String
+  phone           String
+  defaultFeePara  Int       @default(3200000)
+  feeDueDay       Int       @default(10)
+  siblingDiscount Int       @default(20) // procenat popusta za drugo dete
+  lastMailCheckAt DateTime?
+}
+
+model Group {
+  id        String    @id @default(cuid())
+  name      String
+  ageFrom   Int
+  ageTo     Int
+  capacity  Int
+  room      String?
+  colour    String
+  deletedAt DateTime?
+
+  children Child[]
+  staff    Staff[]
+}
+
+model Child {
+  id           String    @id @default(cuid())
+  firstName    String
+  lastName     String
+  birthDate    DateTime
+  gender       String // m | z
+  groupId      String?
+  group        Group?    @relation(fields: [groupId], references: [id])
+  status       String    @default("upisan") // upisan | lista_cekanja | ispisan
+  enrolledAt   DateTime
+  leftAt       DateTime?
+  feePara      Int // mesečna cena boravka pre popusta
+  discountPct  Int       @default(0)
+  paymentRef   String    @unique // poziv na broj koji roditelj upisuje na uplatnicu
+  allergies    String?
+  medicalNotes String?
+  notes        String?
+  createdAt    DateTime  @default(now())
+  deletedAt    DateTime?
+
+  guardians    Guardian[]
+  fees         Fee[]
+  attendance   Attendance[]
+  transactions Transaction[]
+
+  @@index([lastName])
+}
+
+model Parent {
+  id        String    @id @default(cuid())
+  name      String
+  phone     String?
+  email     String?
+  address   String?
+  employer  String?
+  notes     String?
+  createdAt DateTime  @default(now())
+  deletedAt DateTime?
+
+  guardians    Guardian[]
+  transactions Transaction[]
+  emails       Email[]
+}
+
+model Guardian {
+  id        String    @id @default(cuid())
+  childId   String
+  child     Child     @relation(fields: [childId], references: [id])
+  parentId  String
+  parent    Parent    @relation(fields: [parentId], references: [id])
+  relation  String // majka | otac | staratelj | baka | deka
+  primary   Boolean   @default(false)
+  canPickUp Boolean   @default(true)
+  deletedAt DateTime?
+
+  @@index([childId])
+  @@index([parentId])
+}
+
+model Staff {
+  id          String    @id @default(cuid())
+  name        String
+  role        String // direktor | vaspitac | medicinska_sestra | kuvar | spremacica | administracija
+  groupId     String?
+  group       Group?    @relation(fields: [groupId], references: [id])
+  phone       String
+  email       String?
+  salaryPara  Int // neto zarada
+  bankAccount String?
+  startedAt   DateTime
+  active      Boolean   @default(true)
+  colour      String
+  deletedAt   DateTime?
+
+  transactions Transaction[]
+}
+
+// Svaka poruka iz sandučeta. Tekst se čuva da bi se uvek videlo odakle je podatak došao.
+model Email {
+  id          String   @id @default(cuid())
+  messageId   String   @unique
+  fromName    String
+  fromAddress String
+  subject     String
+  body        String
+  receivedAt  DateTime
+  source      String // demo | rucno | imap
+  kind        String   @default("nova") // nova | transakcija | poruka | nebitno
+  status      String   @default("nova") // nova | obradjena | za_proveru | ignorisana
+  note        String? // šta je čitač zaključio, običnim rečima
+  attachments String? // JSON lista naziva priloga
+  parentId    String?
+  parent      Parent?  @relation(fields: [parentId], references: [id])
+
+  transactions Transaction[] @relation("source")
+  payments     Transaction[] @relation("paidBy")
+
+  @@index([receivedAt])
+}
+
+model Transaction {
+  id           String    @id @default(cuid())
+  date         DateTime
+  direction    String // priliv | odliv
+  amountPara   Int
+  category     String // vidi lib/categories.ts
+  counterparty String
+  description  String
+  reference    String?
+  state        String    @default("placeno") // placeno | ceka (račun koji tek treba platiti)
+  dueAt        DateTime?
+  paidAt       DateTime?
+  review       Boolean   @default(false) // čitač nije siguran, treba da pogleda čovek
+  confidence   Int       @default(100)
+  reasons      String? // JSON: zašto je čitač ovako razvrstao
+  period       String? // "2026-12": mesec na koji se odnosi (boravak, zarada)
+  source       String    @default("posta") // posta | rucno
+  emailId      String?
+  email        Email?    @relation("source", fields: [emailId], references: [id])
+  paidEmailId  String?
+  paidEmail    Email?    @relation("paidBy", fields: [paidEmailId], references: [id])
+  childId      String?
+  child        Child?    @relation(fields: [childId], references: [id])
+  parentId     String?
+  parent       Parent?   @relation(fields: [parentId], references: [id])
+  staffId      String?
+  staff        Staff?    @relation(fields: [staffId], references: [id])
+  feeId        String?
+  fee          Fee?      @relation(fields: [feeId], references: [id])
+  createdAt    DateTime  @default(now())
+  deletedAt    DateTime?
+
+  @@index([date])
+  @@index([category])
+  @@index([feeId])
+}
+
+// Mesečno zaduženje deteta. Da li je plaćeno računa se iz povezanih uplata.
+model Fee {
+  id         String    @id @default(cuid())
+  childId    String
+  child      Child     @relation(fields: [childId], references: [id])
+  period     String // "2026-12"
+  amountPara Int
+  dueAt      DateTime
+  remindedAt DateTime?
+  note       String?
+  createdAt  DateTime  @default(now())
+  deletedAt  DateTime?
+
+  payments Transaction[]
+
+  @@index([childId, period])
+  @@index([period])
+}
+
+// Pravila razvrstavanja koja direktorka sama dodaje ("sve od Pekare je hrana").
+model Rule {
+  id        String    @id @default(cuid())
+  field     String // posiljalac | tekst
+  pattern   String
+  category  String
+  createdAt DateTime  @default(now())
+  deletedAt DateTime?
+}
+
+model Attendance {
+  id      String   @id @default(cuid())
+  childId String
+  child   Child    @relation(fields: [childId], references: [id])
+  date    DateTime // podne tog dana
+  status  String // prisutan | odsutan | bolestan
+
+  @@unique([childId, date])
+  @@index([date])
+}
+
+model Activity {
+  id         String    @id @default(cuid())
+  at         DateTime  @default(now())
+  actorType  String // direktor | posta | sistem
+  actorName  String
+  verb       String
+  summary    String
+  entityType String?
+  entityId   String?
+  undo       String? // JSON koraci koji poništavaju ovu radnju (lib/activity.ts)
+  undoneAt   DateTime?
+
+  @@index([at])
+}

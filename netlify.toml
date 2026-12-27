@@ -1,0 +1,12 @@
+# Kliker na Netlify-ju: probna verzija bez spoljne baze.
+# Pri svakoj izgradnji se pravi SQLite fajl sa probnim podacima i pakuje uz aplikaciju.
+[build]
+  command = "npm run build:netlify"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  DATABASE_URL = "file:./dev.db"
+  MAIL_SOURCE = "demo"
+
+# Lozinka za ulaz se NE upisuje ovde. Dodajte je u Netlify: Site configuration > Environment variables > APP_PASSWORD.

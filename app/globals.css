@@ -1,26 +1,195 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ───────── Design tokens ─────────
+   Warm graphite, frosted glass, one copper accent.
+   Everything in the app reads these; nothing hardcodes a colour. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #f1ede6;
+  --bg-deep: #e9e3da;
+  --glow-a: rgba(196, 106, 48, 0.13);
+  --glow-b: rgba(120, 104, 84, 0.12);
+  --panel: rgba(255, 253, 250, 0.66);
+  --panel-solid: #fbf9f6;
+  --panel-hover: rgba(255, 253, 250, 0.9);
+  --sunken: rgba(60, 44, 28, 0.045);
+  --line: rgba(52, 38, 24, 0.1);
+  --line-strong: rgba(52, 38, 24, 0.2);
+  --highlight: rgba(255, 255, 255, 0.85);
+  --fg: #211d19;
+  --muted: #62594f;
+  --faint: #776d62;
+  --accent: #ad4f1b;
+  --accent-fg: #fffaf5;
+  --accent-soft: rgba(173, 79, 27, 0.1);
+  --good: #33703b;
+  --good-soft: rgba(51, 112, 59, 0.11);
+  --warn: #85600a;
+  --warn-soft: rgba(133, 96, 10, 0.12);
+  --bad: #ad3a2b;
+  --bad-soft: rgba(173, 58, 43, 0.1);
+  --info: #3d6680;
+  --info-soft: rgba(61, 102, 128, 0.11);
+  --shadow: 0 1px 2px rgba(60, 40, 20, 0.05), 0 14px 34px -18px rgba(60, 40, 20, 0.22);
+  --shadow-pop: 0 2px 6px rgba(60, 40, 20, 0.08), 0 28px 70px -20px rgba(60, 40, 20, 0.35);
+  --overlay: rgba(60, 48, 36, 0.28);
+  --overlay-soft: rgba(60, 48, 36, 0.14);
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #181614;
+  --bg-deep: #121110;
+  --glow-a: rgba(226, 138, 78, 0.12);
+  --glow-b: rgba(150, 132, 110, 0.09);
+  --panel: rgba(255, 246, 236, 0.05);
+  --panel-solid: #221f1c;
+  --panel-hover: rgba(255, 246, 236, 0.085);
+  --sunken: rgba(0, 0, 0, 0.22);
+  --line: rgba(255, 242, 226, 0.09);
+  --line-strong: rgba(255, 242, 226, 0.18);
+  --highlight: rgba(255, 244, 230, 0.07);
+  --fg: #f2ede6;
+  --muted: #aca399;
+  --faint: #968d83;
+  --accent: #e8935a;
+  --accent-fg: #1c130c;
+  --accent-soft: rgba(232, 147, 90, 0.14);
+  --good: #94c48e;
+  --good-soft: rgba(148, 196, 142, 0.13);
+  --warn: #e3bb68;
+  --warn-soft: rgba(227, 187, 104, 0.13);
+  --bad: #ee8a7d;
+  --bad-soft: rgba(238, 138, 125, 0.13);
+  --info: #9bbdd2;
+  --info-soft: rgba(155, 189, 210, 0.13);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 16px 40px -18px rgba(0, 0, 0, 0.55);
+  --shadow-pop: 0 2px 8px rgba(0, 0, 0, 0.3), 0 32px 80px -20px rgba(0, 0, 0, 0.7);
+  --overlay: rgba(8, 7, 6, 0.55);
+  --overlay-soft: rgba(8, 7, 6, 0.36);
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-solid: var(--panel-solid);
+  --color-hover: var(--panel-hover);
+  --color-sunken: var(--sunken);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --radius-panel: 22px;
+  --radius-ctl: 12px;
+  --shadow-panel: var(--shadow);
+  --shadow-pop: var(--shadow-pop);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@layer base {
+html {
+  background: var(--bg-deep);
 }
-
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "ss01", "cv11";
+  min-height: 100dvh;
+  background:
+    radial-gradient(1100px 620px at 88% -8%, var(--glow-a), transparent 62%),
+    radial-gradient(900px 700px at -6% 105%, var(--glow-b), transparent 60%),
+    linear-gradient(180deg, var(--bg), var(--bg-deep));
+  background-attachment: fixed;
 }
+
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+  ::selection { background: var(--accent-soft); }
+  * { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+}
+
+/* Frosted panel: translucent fill, blur, 1px outer line and a 1px light inner edge. */
+@utility glass {
+  background: var(--panel);
+  backdrop-filter: blur(26px) saturate(150%);
+  -webkit-backdrop-filter: blur(26px) saturate(150%);
+  border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 var(--highlight), var(--shadow);
+}
+@utility glass-pop {
+  background: color-mix(in srgb, var(--panel-solid) 86%, transparent);
+  backdrop-filter: blur(34px) saturate(160%);
+  -webkit-backdrop-filter: blur(34px) saturate(160%);
+  border: 1px solid var(--line-strong);
+  box-shadow: inset 0 1px 0 var(--highlight), var(--shadow-pop);
+}
+@utility numeral {
+  font-weight: 300;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+@utility label-quiet {
+  font-size: 12px;
+  line-height: 1.2;
+  color: var(--muted);
+  letter-spacing: 0.01em;
+}
+@utility no-scrollbar {
+  scrollbar-width: none;
+}
+
+
+.tabular { font-variant-numeric: tabular-nums; }
+
+@keyframes shimmer { 0% { opacity: 0.55; } 50% { opacity: 1; } 100% { opacity: 0.55; } }
+.skeleton { background: var(--sunken); border-radius: 10px; animation: shimmer 1.4s ease-in-out infinite; }
+
+@keyframes pulse-dot { 0% { box-shadow: 0 0 0 0 var(--accent-soft); } 100% { box-shadow: 0 0 0 9px transparent; } }
+.live-dot { width: 8px; height: 8px; border-radius: 99px; background: var(--accent); animation: pulse-dot 1.8s ease-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Toasts (sonner) in the house style */
+[data-sonner-toast] {
+  background: color-mix(in srgb, var(--panel-solid) 90%, transparent) !important;
+  backdrop-filter: blur(30px) saturate(160%);
+  border: 1px solid var(--line-strong) !important;
+  color: var(--fg) !important;
+  border-radius: 16px !important;
+  box-shadow: inset 0 1px 0 var(--highlight), var(--shadow-pop) !important;
+  font-family: var(--font-sans) !important;
+}
+[data-sonner-toast] [data-description] { color: var(--muted) !important; }
+[data-sonner-toast] [data-button] {
+  background: var(--accent-soft) !important; color: var(--accent) !important;
+  border-radius: 9px !important; font-weight: 500 !important; height: 28px !important; padding: 0 12px !important;
+}
+
+/* Charts */
+.recharts-cartesian-axis-tick-value { fill: var(--faint); font-size: 11px; }
+.recharts-cartesian-grid line { stroke: var(--line); }
+.recharts-tooltip-cursor { fill: var(--sunken); }
+
+/* Boje serija na grafikonima (proverena podrazumevana paleta: plava = priliv, narandžasta = odliv). */
+:root { --series-1: #257de0; --series-2: #f47230; }
+.dark { --series-1: #338ced; --series-2: #e76624; }
