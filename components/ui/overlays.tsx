@@ -35,7 +35,7 @@ function Shell({ open, onOpenChange, title, description, children, className, hi
                       <Dialog.Title className="text-[18px] font-medium tracking-[-0.01em]">{title}</Dialog.Title>
                       {description ? <Dialog.Description className="mt-0.5 text-[13.5px] text-muted">{description}</Dialog.Description> : <Dialog.Description className="sr-only">{title}</Dialog.Description>}
                     </div>
-                    <Dialog.Close className="-mr-2 flex size-9 shrink-0 items-center justify-center rounded-full text-muted hover:bg-sunken hover:text-fg" aria-label="Close">
+                    <Dialog.Close className="-mr-2 flex size-9 shrink-0 items-center justify-center rounded-full text-muted hover:bg-sunken hover:text-fg" aria-label="Zatvori">
                       <X className="size-4" />
                     </Dialog.Close>
                   </div>

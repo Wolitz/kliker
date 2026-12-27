@@ -35,13 +35,13 @@ export default async function Racuni() {
               return (
                 <li key={b.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 md:px-6">
                   <span className="size-2 shrink-0 rounded-full" style={{ background: catColour(b.category) }} aria-hidden />
-                  <span className="min-w-0 flex-1 basis-48">
+                  <span className="min-w-0 flex-1 basis-[calc(100%-2rem)] sm:basis-48">
                     <span className="block truncate text-[13.5px]">{b.counterparty}</span>
                     <span className="block truncate text-[12px] text-muted">{catLabel(b.category)} · {b.description}</span>
                   </span>
-                  <span className="tabular w-32 text-right text-[13.5px]">{money(b.amountPara)}</span>
-                  <span className="w-32">{d ? <Badge tone={d.tone}>{d.label}</Badge> : <Badge tone="muted">Bez roka</Badge>}</span>
-                  <span className="flex gap-2">
+                  <span className="tabular flex-1 pl-6 text-[13.5px] sm:w-32 sm:flex-none sm:pl-0 sm:text-right">{money(b.amountPara)}</span>
+                  <span className="sm:w-32">{d ? <Badge tone={d.tone}>{d.label}</Badge> : <Badge tone="muted">Bez roka</Badge>}</span>
+                  <span className="flex w-full gap-2 pl-6 sm:w-auto sm:pl-0">
                     {b.emailId && <Link href={`/posta/${b.emailId}`} className="inline-flex h-8 items-center rounded-[10px] px-3 text-[13px] text-muted hover:bg-sunken hover:text-fg">Poruka</Link>}
                     <ActionButton size="sm" action={markBillPaid.bind(null, b.id)}><Check />Plaćeno</ActionButton>
                   </span>

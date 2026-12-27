@@ -37,7 +37,7 @@ export function Avatar({ name, colour, size = 28, className }: { name: string; c
 }
 
 export const inputCls =
-  "h-10 w-full rounded-[12px] border border-line bg-sunken px-3 text-[14px] text-fg placeholder:text-faint transition-colors hover:border-line-strong focus:border-accent focus:outline-none focus-visible:outline-none focus:ring-2 focus:ring-accent-soft";
+  "h-11 w-full rounded-[12px] border border-line bg-sunken px-3 text-[16px] text-fg sm:h-10 sm:text-[14px] placeholder:text-faint transition-colors hover:border-line-strong focus:border-accent focus:outline-none focus-visible:outline-none focus:ring-2 focus:ring-accent-soft";
 
 export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(({ className, ...p }, ref) => (
   <input ref={ref} className={cn(inputCls, className)} {...p} />
@@ -87,7 +87,7 @@ export function PageHeader({ title, subtitle, children }: { title: string; subti
         <h1 className="text-[26px] font-medium tracking-[-0.02em] md:text-[30px]">{title}</h1>
         {subtitle ? <p className="mt-1 text-[14px] text-muted">{subtitle}</p> : null}
       </div>
-      {children ? <div className="flex flex-wrap items-center gap-2">{children}</div> : null}
+      {children ? <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">{children}</div> : null}
     </header>
   );
 }
@@ -98,7 +98,7 @@ export function Chips({ items, className }: { items: { label: string; href: stri
     <nav aria-label="Filteri" className={cn("no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 py-1", className)}>
       {items.map((c) => (
         <Link key={c.href + c.label} href={c.href} scroll={false} aria-current={c.active ? "true" : undefined}
-          className={cn("inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13px] transition-colors",
+          className={cn("inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13px] sm:h-8 transition-colors",
             c.active ? "border-transparent bg-fg text-bg font-medium" : "border-line bg-panel text-muted hover:text-fg hover:border-line-strong")}>
           {c.label}
           {c.count != null ? <span className={cn("tabular text-[12px]", c.active ? "opacity-70" : "text-faint")}>{c.count}</span> : null}
@@ -112,7 +112,7 @@ export function Stat({ label, value, sub, className }: { label: string; value: R
   return (
     <div className={cn("flex flex-col gap-2", className)}>
       <span className="label-quiet">{label}</span>
-      <span className="numeral text-[34px]">{value}</span>
+      <span className="numeral text-[28px] sm:text-[34px]">{value}</span>
       {sub ? <span className="text-[12.5px] text-muted">{sub}</span> : null}
     </div>
   );
@@ -120,9 +120,9 @@ export function Stat({ label, value, sub, className }: { label: string; value: R
 
 export function Summary({ items, className }: { items: { label: string; value: React.ReactNode; sub?: string }[]; className?: string }) {
   return (
-    <dl className={cn("mb-5 flex flex-wrap gap-x-10 gap-y-4", className)}>
+    <dl className={cn("mb-5 grid grid-cols-2 gap-x-6 gap-y-4 sm:flex sm:flex-wrap sm:gap-x-10", className)}>
       {items.map((i) => (
-        <div key={i.label}><dt className="label-quiet">{i.label}</dt><dd className="numeral mt-1.5 text-[26px]">{i.value}</dd>{i.sub ? <dd className="mt-1 text-[12px] text-faint">{i.sub}</dd> : null}</div>
+        <div key={i.label}><dt className="label-quiet">{i.label}</dt><dd className="numeral mt-1.5 text-[22px] sm:text-[26px]">{i.value}</dd>{i.sub ? <dd className="mt-1 text-[12px] text-faint">{i.sub}</dd> : null}</div>
       ))}
     </dl>
   );
@@ -132,7 +132,7 @@ export function KV({ rows, className }: { rows: [string, React.ReactNode][]; cla
   return (
     <dl className={cn("flex flex-col text-[13.5px]", className)}>
       {rows.filter(([, v]) => v != null && v !== "").map(([k, v]) => (
-        <div key={k} className="flex gap-4 border-b border-line py-2.5 last:border-0"><dt className="w-28 shrink-0 text-faint">{k}</dt><dd className="min-w-0 flex-1 text-fg">{v}</dd></div>
+        <div key={k} className="flex gap-4 border-b border-line py-2.5 last:border-0"><dt className="w-24 shrink-0 text-faint sm:w-28">{k}</dt><dd className="min-w-0 flex-1 text-fg">{v}</dd></div>
       ))}
     </dl>
   );

@@ -22,13 +22,13 @@ export default async function Poruka({ params }: { params: Promise<{ id: string 
       <PageHeader title={e.subject} subtitle={`${e.fromName}${e.fromAddress ? ` <${e.fromAddress}>` : ""} · ${dateTime(e.receivedAt)}`}>
         <Badge tone={EMAIL_STATUS[e.status]?.tone}>{EMAIL_STATUS[e.status]?.label}</Badge>
       </PageHeader>
-      <div className="grid gap-4 lg:grid-cols-[1.1fr_1fr]">
-        <Section title="Poruka">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.1fr_1fr]">
+        <Section title="Poruka" className="min-w-0">
           <pre className="max-h-[560px] overflow-auto whitespace-pre-wrap break-words font-sans text-[13.5px] leading-relaxed text-muted">{e.body}</pre>
           {attachments.length > 0 && <p className="mt-4 border-t border-line pt-3 text-[12.5px] text-faint">Prilozi (Kliker ih ne čita): {attachments.join(", ")}</p>}
         </Section>
 
-        <div className="flex flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-4">
           <Section title="Šta je Kliker pročitao">
             <p className="text-[13.5px]">{EMAIL_KIND[e.kind]}{e.note ? `: ${e.note}` : ""}</p>
             {e.parent && <p className="mt-1 text-[13px] text-muted">Pošiljalac je roditelj: {e.parent.name}</p>}

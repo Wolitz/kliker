@@ -58,16 +58,16 @@ function Row({ f, showPeriod, remind, remindIds }: { f: FeeRow; showPeriod: bool
   const s = FEE_STATE[f.st.key]!;
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 md:px-6">
-      <Link href={`/deca/${f.childId}`} className="min-w-0 flex-1 basis-48">
+      <Link href={`/deca/${f.childId}`} className="min-w-0 flex-1 basis-full sm:basis-48">
         <span className="block truncate text-[13.5px]">{fullName(f.child)}{showPeriod ? <span className="text-muted"> · {periodLabel(f.period, true)}</span> : null}</span>
         <span className="block truncate text-[12px] text-muted">{f.child.group?.name ?? "Bez grupe"} · {f.payer ? `${f.payer.name}${f.payer.phone ? `, ${f.payer.phone}` : ""}` : "bez upisanog roditelja"}</span>
       </Link>
-      <span className="w-40 text-right text-[13.5px]">
+      <span className="flex-1 text-[13.5px] sm:w-40 sm:flex-none sm:text-right">
         <span className="tabular block">{f.st.left && f.st.paid ? `${money(f.st.paid)} od ${money(f.amountPara)}` : money(f.amountPara)}</span>
         <span className="block text-[12px] text-muted">{f.st.left ? `rok ${dayShort(f.dueAt)}${f.remindedAt ? ` · opomena ${dayShort(f.remindedAt)}` : ""}` : f.payments[0] ? `uplaćeno ${dayShort(f.payments[0].date)}` : ""}</span>
       </span>
-      <span className="w-[104px]"><Badge tone={s.tone}>{s.label}</Badge></span>
-      <span className="flex w-[232px] justify-end gap-2">
+      <span className="sm:w-[104px]"><Badge tone={s.tone}>{s.label}</Badge></span>
+      <span className="flex w-full flex-wrap gap-2 empty:hidden sm:w-[232px] sm:justify-end">
         {f.st.left > 0 && remind && <ReminderButton href={remind} feeIds={remindIds} />}
         {f.st.left > 0 && <ActionButton size="sm" action={cashPayment.bind(null, f.id)} note="Upisano kao uplata u gotovini."><Banknote />Plaćeno gotovinom</ActionButton>}
       </span>

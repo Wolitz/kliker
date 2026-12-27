@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 const hitIcon = { dete: Baby, roditelj: Users, transakcija: ArrowLeftRight, poruka: Mail } as const;
 
-export function SearchBox() {
+export function SearchBox({ autoFocus }: { autoFocus?: boolean } = {}) {
   const router = useRouter();
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<Hit[]>([]);
@@ -41,11 +41,11 @@ export function SearchBox() {
   };
 
   return (
-    <div ref={box} className="relative w-full max-w-[420px]">
+    <div ref={box} className="relative w-full sm:max-w-[420px]">
       <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-faint" />
       <input
-        id="global-search" role="combobox" aria-expanded={open} aria-controls="global-search-list" aria-label="Pretraga dece, roditelja, transakcija i poruka"
-        value={q} placeholder="Pretraži decu, roditelje, uplate" autoComplete="off"
+        id={autoFocus ? "mobile-search" : "global-search"} role="combobox" aria-expanded={open} aria-controls={autoFocus ? "mobile-search-list" : "global-search-list"} aria-label="Pretraga dece, roditelja, transakcija i poruka"
+        autoFocus={autoFocus} value={q} placeholder="Pretraži decu, roditelje, uplate" autoComplete="off"
         onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)}
         onKeyDown={(e) => {
           if (e.key === "ArrowDown") { e.preventDefault(); setIdx((i) => (i + 1) % total); }
@@ -53,11 +53,11 @@ export function SearchBox() {
           else if (e.key === "Enter" && q.trim()) { e.preventDefault(); go(idx); }
           else if (e.key === "Escape") { setOpen(false); (e.target as HTMLInputElement).blur(); }
         }}
-        className="glass h-10 w-full rounded-[13px] pl-10 pr-10 text-[13.5px] placeholder:text-faint focus:border-line-strong focus:outline-none focus-visible:outline-none focus:ring-2 focus:ring-accent-soft"
+        className="glass h-11 w-full rounded-[13px] pl-10 pr-10 text-[16px] sm:h-10 sm:text-[13.5px] placeholder:text-faint focus:border-line-strong focus:outline-none focus-visible:outline-none focus:ring-2 focus:ring-accent-soft"
       />
-      <kbd className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded-md border border-line px-1.5 text-[11px] text-faint">/</kbd>
+      <kbd className="pointer-events-none absolute hidden sm:block right-3 top-1/2 -translate-y-1/2 rounded-md border border-line px-1.5 text-[11px] text-faint">/</kbd>
       {open && q.trim().length >= 2 && (
-        <ul id="global-search-list" role="listbox" className="glass-pop absolute left-0 right-0 top-12 z-40 max-h-[60vh] overflow-y-auto rounded-[18px] p-1.5">
+        <ul id={autoFocus ? "mobile-search-list" : "global-search-list"} role="listbox" className="glass-pop absolute left-0 right-0 top-12 z-40 max-h-[60vh] overflow-y-auto rounded-[18px] p-1.5">
           {hits.map((h, i) => {
             const Icon = hitIcon[h.kind];
             return (

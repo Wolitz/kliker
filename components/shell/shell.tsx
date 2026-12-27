@@ -2,7 +2,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { Menu } from "lucide-react";
+import Link from "next/link";
+import { Menu, Search, X } from "lucide-react";
 import { Modal } from "@/components/ui/overlays";
 import { MailCheckButton } from "@/components/mail-check-button";
 import { cn } from "@/lib/utils";
@@ -12,6 +13,8 @@ import { SearchBox } from "./search-box";
 import { LogoMark } from "./logo";
 import { GO_KEYS, NAV } from "./nav";
 
+const TABS = ["/", "/posta", "/zaduzenja", "/prisustvo", "/deca"];
+const TAB_LABELS: Record<string, string> = { "/zaduzenja": "Uplate" };
 const typing = (el: EventTarget | null) => el instanceof HTMLElement && (el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName));
 
 export function Shell({ children, lookups, kindergarten, badges }: { children: React.ReactNode; lookups: Lookups; kindergarten: ShellCtx["kindergarten"]; badges: Record<string, number> }) {
@@ -20,10 +23,11 @@ export function Shell({ children, lookups, kindergarten, badges }: { children: R
   const [collapsed, setCollapsed] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const [help, setHelp] = useState(false);
+  const [searching, setSearching] = useState(false);
   const gAt = useRef(0);
 
   useEffect(() => { setCollapsed(localStorage.getItem("kliker.sidebar") === "1"); }, []);
-  useEffect(() => { setDrawer(false); }, [pathname]);
+  useEffect(() => { setDrawer(false); setSearching(false); }, [pathname]);
   const toggleSidebar = () => setCollapsed((c) => { localStorage.setItem("kliker.sidebar", c ? "0" : "1"); return !c; });
 
   // Tastatura: "/" za pretragu, "g" pa slovo za odeljak, strelice kroz listu, "?" za spisak prečica.
@@ -72,9 +76,24 @@ export function Shell({ children, lookups, kindergarten, badges }: { children: R
           <span className="lg:hidden"><LogoMark size={28} /></span>
           <div className="hidden flex-1 sm:block"><SearchBox /></div>
           <div className="flex-1 sm:hidden" />
+          <button onClick={() => setSearching((s) => !s)} aria-label={searching ? "Zatvori pretragu" : "Pretraga"} aria-expanded={searching} className="glass flex size-10 shrink-0 items-center justify-center rounded-[13px] sm:hidden">{searching ? <X className="size-[18px]" /> : <Search className="size-[18px]" />}</button>
           <MailCheckButton />
         </header>
-        <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[1320px] flex-1 px-4 pb-16 pt-2 outline-none md:px-8 md:pt-4">{children}</main>
+        {searching && <div className="sticky top-[68px] z-20 px-4 pb-2 sm:hidden"><SearchBox autoFocus /></div>}
+        <main id="main" tabIndex={-1} className="mx-auto w-full min-w-0 max-w-[1320px] flex-1 px-4 pb-28 pt-2 outline-none md:px-8 md:pt-4 lg:pb-16">{children}</main>
+        <nav aria-label="Brzi meni" className="glass-pop fixed inset-x-0 bottom-0 z-30 flex border-t border-line pb-[env(safe-area-inset-bottom)] lg:hidden">
+          {TABS.map((href) => {
+            const it = NAV.flatMap((g) => g.items).find((i) => i.href === href)!;
+            const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
+            return (
+              <Link key={href} href={href} prefetch aria-current={active ? "page" : undefined} className={cn("relative flex h-[60px] min-w-0 flex-1 flex-col items-center justify-center gap-1 text-[11px]", active ? "font-medium text-fg" : "text-muted")}>
+                <it.icon className={cn("size-5", active && "text-accent")} strokeWidth={1.8} />
+                <span className="max-w-full truncate px-1">{TAB_LABELS[href] ?? it.label}</span>
+                {badges[href] ? <span className="tabular absolute right-[calc(50%-22px)] top-1.5 rounded-full bg-accent px-1.5 text-[10px] font-medium text-accent-fg">{badges[href]}</span> : null}
+              </Link>
+            );
+          })}
+        </nav>
       </div>
 
       <Modal open={help} onOpenChange={setHelp} title="Prečice na tastaturi" description="Veći deo Klikera radi i bez miša.">

@@ -40,8 +40,8 @@ export default async function Dete({ params }: { params: Promise<{ id: string }>
         <DeleteButton resource="child" id={c.id} redirectTo="/deca" size="icon" />
       </PageHeader>
 
-      <div className="grid gap-4 lg:grid-cols-[1fr_1.25fr]">
-        <div className="flex flex-col gap-4">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_1.25fr]">
+        <div className="flex min-w-0 flex-col gap-4">
           <Section title="Podaci">
             <KV rows={[
               ["Rođen/a", dateLong(c.birthDate)],
@@ -88,7 +88,7 @@ export default async function Dete({ params }: { params: Promise<{ id: string }>
           </Section>
         </div>
 
-        <div className="flex flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-4">
           <Section title="Zaduženja po mesecima" action={<span className="flex gap-2">{remind && debt ? <ReminderButton href={remind} feeIds={debt.fees.map((f) => f.id)} /> : null}<RecordFormButton size="sm" resource="fee" label="Dodaj" defaults={{ childId: c.id, amountPara: String(netFee(c) / 100) }} /></span>}>
             {debt ? <p className="mb-3 rounded-xl bg-bad-soft px-3 py-2 text-[13.5px] text-bad">Dospeli dug: {money(debt.left)}</p> : fees.length ? <p className="mb-3 rounded-xl bg-good-soft px-3 py-2 text-[13.5px] text-good">Sve dospele obaveze su izmirene.</p> : null}
             {fees.length ? (

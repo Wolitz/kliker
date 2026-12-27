@@ -55,7 +55,7 @@ export default async function Home() {
         <h1 className="mt-1.5 text-[26px] font-semibold tracking-[-0.025em]">{h < 11 ? "Dobro jutro" : h < 18 ? "Dobar dan" : "Dobro veče"}, {k.ownerFirstName}</h1>
       </header>
 
-      <Panel className="grid grid-cols-2 gap-x-8 gap-y-7 p-5 md:p-7 lg:grid-cols-4">
+      <Panel className="grid grid-cols-1 gap-x-8 gap-y-6 p-5 min-[420px]:grid-cols-2 md:p-7 lg:grid-cols-4">
         <div>
           <Stat label={`Naplaćeno za ${periodLabel(period)}`} value={<CountUp value={collected} as="money" />} sub={`od ${money(charged)} zaduženih (${pct}%)`} />
           <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-sunken" role="img" aria-label={`Naplaćeno ${pct}%`}><div className="h-full rounded-full bg-good" style={{ width: `${pct}%` }} /></div>
@@ -65,8 +65,8 @@ export default async function Home() {
         <Stat label="Ovog meseca" value={<span className={inflow - outflow < 0 ? "text-bad" : undefined}><CountUp value={inflow - outflow} as="money" /></span>} sub={`stiglo ${money(inflow)}, plaćeno ${money(outflow)}`} />
       </Panel>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-[1.25fr_1fr]">
-        <div className="flex flex-col gap-4">
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[1.25fr_1fr]">
+        <div className="flex min-w-0 flex-col gap-4">
           <Section title="Traži Vašu pažnju">
             <ul className="-mx-2 flex flex-col">
               {reviewCount > 0 && (
@@ -87,8 +87,8 @@ export default async function Home() {
                 {owing.slice(0, 6).map((d) => {
                   const href = reminderLink(d, k);
                   return (
-                    <li key={d.child.id} className="flex items-center gap-3 py-2.5">
-                      <Link href={`/deca/${d.child.id}`} className="min-w-0 flex-1">
+                    <li key={d.child.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5">
+                      <Link href={`/deca/${d.child.id}`} className="min-w-0 flex-1 basis-44">
                         <span className="block truncate text-[13.5px]">{fullName(d.child)}</span>
                         <span className="block truncate text-[12px] text-muted">{d.fees.map((f) => periodLabel(f.period, true)).reverse().join(", ")} · {d.payer?.name ?? "bez roditelja"}{d.payer?.phone ? ` · ${d.payer.phone}` : ""}</span>
                       </Link>
@@ -116,7 +116,7 @@ export default async function Home() {
           </Section>
         </div>
 
-        <div className="flex flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-4">
           <Section title={`Na šta je otišao novac u ${periodLabel(period, true)}`} action={<Link href="/izvestaji" className="text-[13px] text-muted hover:text-fg">Izveštaji</Link>}>
             {cats.length ? (
               <ul className="flex flex-col gap-3">
@@ -134,7 +134,7 @@ export default async function Home() {
 
           <Section title="Prisustvo danas" action={<Link href="/prisustvo" className="text-[13px] text-muted hover:text-fg">Upiši</Link>}>
             {weekend ? <p className="text-[13.5px] text-muted">Vikend je, vrtić ne radi.</p> : (
-              <div className="flex items-end gap-8">
+              <div className="flex flex-wrap items-end gap-x-8 gap-y-3">
                 <div><p className="numeral text-[34px]">{present}</p><p className="text-[12.5px] text-muted">prisutno od {enrolled.length}</p></div>
                 <div><p className="numeral text-[34px]">{present}</p><p className="text-[12.5px] text-muted">{mn(present, "obrok", "obroka", "obroka").replace(/^\d+ /, "")} za kuhinju</p></div>
                 {unmarked > 0 && <div><p className="numeral text-[34px] text-faint">{unmarked}</p><p className="text-[12.5px] text-muted">nije upisano</p></div>}
